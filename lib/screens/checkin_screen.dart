@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/hotel_models.dart';
+import '../widgets/paginated_list_view.dart';
 
 class CheckInScreen extends StatelessWidget {
   final List<GuestReservation> reservations;
@@ -17,7 +18,8 @@ class CheckInScreen extends StatelessWidget {
     required String roomTier,
     required int nights,
     double? nightlyRate,
-  }) onCreateReservation;
+  })
+  onCreateReservation;
   final Future<void> Function(String reservationId) onAutoCheckIn;
 
   const CheckInScreen({
@@ -82,9 +84,15 @@ class CheckInScreen extends StatelessWidget {
     final rateCtrl = TextEditingController();
 
     String selectedTier = 'Any Available';
-    String selectedIdType = catalog.idTypes.isNotEmpty ? catalog.idTypes.first : 'Aadhaar Card';
-    String selectedLoyalty = catalog.loyaltyTiers.isNotEmpty ? catalog.loyaltyTiers.first : 'Member';
-    String selectedSource = catalog.bookingSources.isNotEmpty ? catalog.bookingSources.first : 'Walk-in';
+    String selectedIdType = catalog.idTypes.isNotEmpty
+        ? catalog.idTypes.first
+        : 'Aadhaar Card';
+    String selectedLoyalty = catalog.loyaltyTiers.isNotEmpty
+        ? catalog.loyaltyTiers.first
+        : 'Member';
+    String selectedSource = catalog.bookingSources.isNotEmpty
+        ? catalog.bookingSources.first
+        : 'Walk-in';
 
     showModalBottomSheet<void>(
       context: context,
@@ -113,7 +121,10 @@ class CheckInScreen extends StatelessWidget {
                       children: [
                         const Text(
                           'New Guest Reservation',
-                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(ctx).pop(),
@@ -177,19 +188,27 @@ class CheckInScreen extends StatelessWidget {
                         ...catalog.roomTiers.map(
                           (t) => DropdownMenuItem(
                             value: t.name,
-                            child: Text('${t.name} (₹${t.defaultRate.toStringAsFixed(0)})'),
+                            child: Text(
+                              '${t.name} (₹${t.defaultRate.toStringAsFixed(0)})',
+                            ),
                           ),
                         ),
                       ],
                       onChanged: (val) {
-                        if (val != null) setModalState(() => selectedTier = val);
+                        if (val != null)
+                          setModalState(() => selectedTier = val);
                       },
                     ),
                     Builder(
                       builder: (_) {
-                        final matched = catalog.roomTiers.where((t) => t.name == selectedTier).toList();
-                        final tierDef = matched.isNotEmpty ? matched.first : null;
-                        if (tierDef == null || (tierDef.image ?? '').trim().isEmpty) {
+                        final matched = catalog.roomTiers
+                            .where((t) => t.name == selectedTier)
+                            .toList();
+                        final tierDef = matched.isNotEmpty
+                            ? matched.first
+                            : null;
+                        if (tierDef == null ||
+                            (tierDef.image ?? '').trim().isEmpty) {
                           return const SizedBox.shrink();
                         }
                         return Padding(
@@ -199,7 +218,9 @@ class CheckInScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: const Color(0xFFF8FAFC),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -207,15 +228,22 @@ class CheckInScreen extends StatelessWidget {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         tierDef.name,
-                                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                       Text(
                                         '₹${tierDef.defaultRate.toStringAsFixed(0)}/night · ${tierDef.defaultSqm} sqm · Max ${tierDef.defaultMaxGuests}',
-                                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Color(0xFF64748B),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -247,10 +275,16 @@ class CheckInScreen extends StatelessWidget {
                               border: OutlineInputBorder(),
                             ),
                             items: catalog.idTypes
-                                .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                                .map(
+                                  (t) => DropdownMenuItem(
+                                    value: t,
+                                    child: Text(t),
+                                  ),
+                                )
                                 .toList(),
                             onChanged: (val) {
-                              if (val != null) setModalState(() => selectedIdType = val);
+                              if (val != null)
+                                setModalState(() => selectedIdType = val);
                             },
                           ),
                         ),
@@ -277,10 +311,16 @@ class CheckInScreen extends StatelessWidget {
                               border: OutlineInputBorder(),
                             ),
                             items: catalog.bookingSources
-                                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                                .map(
+                                  (s) => DropdownMenuItem(
+                                    value: s,
+                                    child: Text(s),
+                                  ),
+                                )
                                 .toList(),
                             onChanged: (val) {
-                              if (val != null) setModalState(() => selectedSource = val);
+                              if (val != null)
+                                setModalState(() => selectedSource = val);
                             },
                           ),
                         ),
@@ -293,10 +333,16 @@ class CheckInScreen extends StatelessWidget {
                               border: OutlineInputBorder(),
                             ),
                             items: catalog.loyaltyTiers
-                                .map((l) => DropdownMenuItem(value: l, child: Text(l)))
+                                .map(
+                                  (l) => DropdownMenuItem(
+                                    value: l,
+                                    child: Text(l),
+                                  ),
+                                )
                                 .toList(),
                             onChanged: (val) {
-                              if (val != null) setModalState(() => selectedLoyalty = val);
+                              if (val != null)
+                                setModalState(() => selectedLoyalty = val);
                             },
                           ),
                         ),
@@ -325,8 +371,12 @@ class CheckInScreen extends StatelessWidget {
                             guestPhone: phoneCtrl.text.trim(),
                             guestEmail: emailCtrl.text.trim(),
                             idType: selectedIdType,
-                            idLast4: idLast4Ctrl.text.trim().isEmpty ? null : idLast4Ctrl.text.trim(),
-                            companyGstin: gstinCtrl.text.trim().isEmpty ? null : gstinCtrl.text.trim().toUpperCase(),
+                            idLast4: idLast4Ctrl.text.trim().isEmpty
+                                ? null
+                                : idLast4Ctrl.text.trim(),
+                            companyGstin: gstinCtrl.text.trim().isEmpty
+                                ? null
+                                : gstinCtrl.text.trim().toUpperCase(),
                             loyaltyTier: selectedLoyalty,
                             source: selectedSource,
                             roomTier: selectedTier,
@@ -356,13 +406,19 @@ class CheckInScreen extends StatelessWidget {
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('New Booking'),
       ),
-      body: ListView.separated(
+      body: PaginatedListView<GuestReservation>(
+        items: reservations,
+        searchHint: 'Search guest, room, or confirmation',
+        emptyMessage: 'No bookings found.',
+        searchPredicate: (res, query) =>
+            res.guestName.toLowerCase().contains(query) ||
+            res.confirmationCode.toLowerCase().contains(query) ||
+            (res.roomNumber?.toLowerCase().contains(query) ?? false),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-        itemCount: reservations.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final res = reservations[index];
-          final isCheckedIn = res.stage.toLowerCase().contains('checked_in') ||
+        itemBuilder: (context, res) {
+          final isCheckedIn =
+              res.stage.toLowerCase().contains('checked_in') ||
               res.stage.toLowerCase().contains('checked-in');
 
           return Card(
@@ -387,25 +443,38 @@ class CheckInScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     res.guestName,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${res.roomTier} · Room ${res.roomNumber ?? "Auto-Assign"} · ${res.checkInDate} → ${res.checkOutDate}',
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF475569),
+                    ),
                   ),
-                  if (res.companyGstin != null && res.companyGstin!.isNotEmpty) ...[
+                  if (res.companyGstin != null &&
+                      res.companyGstin!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       'GSTIN: ${res.companyGstin}',
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF334155)),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF334155),
+                      ),
                     ),
                   ],
                   const SizedBox(height: 12),
                   if (isCheckedIn)
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A),
                         borderRadius: BorderRadius.circular(10),

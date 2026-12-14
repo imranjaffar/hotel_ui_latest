@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/hotel_models.dart';
 import '../service/hotel_api_service.dart';
+import '../widgets/paginated_list_view.dart';
 import 'customer_bill_sheet.dart';
 
 class BillingScreen extends StatefulWidget {
@@ -15,8 +16,10 @@ class BillingScreen extends StatefulWidget {
     int quantity,
     double unitPrice,
     String? paymentMethod,
-  ) onAddFolioItem;
-  final Future<void> Function(String reservationId, String paymentMethod) onSettleFolio;
+  )
+  onAddFolioItem;
+  final Future<void> Function(String reservationId, String paymentMethod)
+  onSettleFolio;
 
   const BillingScreen({
     super.key,
@@ -45,9 +48,9 @@ class _BillingScreenState extends State<BillingScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to generate bill: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Unable to generate bill: $e')));
       }
     } finally {
       if (mounted) {
@@ -58,7 +61,9 @@ class _BillingScreenState extends State<BillingScreen> {
 
   void _openAddFolioItemSheet(GuestReservation guest) {
     final categories = widget.catalog.folioCategories;
-    String selectedCategory = categories.isNotEmpty ? categories.first.name : 'Room Charge';
+    String selectedCategory = categories.isNotEmpty
+        ? categories.first.name
+        : 'Room Charge';
     final descCtrl = TextEditingController();
     final qtyCtrl = TextEditingController(text: '1');
     final priceCtrl = TextEditingController(text: '1200');
@@ -96,7 +101,10 @@ class _BillingScreenState extends State<BillingScreen> {
                       children: [
                         Text(
                           'Post Charge / Credit · ${guest.guestName}',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(ctx).pop(),
@@ -115,12 +123,15 @@ class _BillingScreenState extends State<BillingScreen> {
                           .map(
                             (c) => DropdownMenuItem(
                               value: c.name,
-                              child: Text('${c.name}${c.sacCode != null ? " (SAC ${c.sacCode})" : ""}'),
+                              child: Text(
+                                '${c.name}${c.sacCode != null ? " (SAC ${c.sacCode})" : ""}',
+                              ),
                             ),
                           )
                           .toList(),
                       onChanged: (val) {
-                        if (val != null) setModalState(() => selectedCategory = val);
+                        if (val != null)
+                          setModalState(() => selectedCategory = val);
                       },
                     ),
                     const SizedBox(height: 10),
@@ -160,7 +171,8 @@ class _BillingScreenState extends State<BillingScreen> {
                         ),
                       ],
                     ),
-                    if (isCredit && widget.catalog.paymentMethods.isNotEmpty) ...[
+                    if (isCredit &&
+                        widget.catalog.paymentMethods.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
                         value: selectedMethod,
@@ -169,10 +181,13 @@ class _BillingScreenState extends State<BillingScreen> {
                           border: OutlineInputBorder(),
                         ),
                         items: widget.catalog.paymentMethods
-                            .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                            .map(
+                              (m) => DropdownMenuItem(value: m, child: Text(m)),
+                            )
                             .toList(),
                         onChanged: (val) {
-                          if (val != null) setModalState(() => selectedMethod = val);
+                          if (val != null)
+                            setModalState(() => selectedMethod = val);
                         },
                       ),
                     ],
@@ -189,13 +204,19 @@ class _BillingScreenState extends State<BillingScreen> {
                           await widget.onAddFolioItem(
                             guest.id,
                             selectedCategory,
-                            descCtrl.text.trim().isEmpty ? selectedCategory : descCtrl.text.trim(),
+                            descCtrl.text.trim().isEmpty
+                                ? selectedCategory
+                                : descCtrl.text.trim(),
                             qty,
                             price,
                             isCredit ? selectedMethod : null,
                           );
                         },
-                        child: Text(isCredit ? 'Post Payment / Credit' : 'Post Charge to Folio'),
+                        child: Text(
+                          isCredit
+                              ? 'Post Payment / Credit'
+                              : 'Post Charge to Folio',
+                        ),
                       ),
                     ),
                   ],
@@ -211,7 +232,7 @@ class _BillingScreenState extends State<BillingScreen> {
   @override
   Widget build(BuildContext context) {
     final activeGuests = widget.reservations
-        .where((r) => r.stage.toLowerCase().contains('checked'))
+        .where((r) => r.stage.trim().toLowerCase() == 'checked-in')
         .toList();
 
     if (activeGuests.isEmpty) {
@@ -227,16 +248,24 @@ class _BillingScreenState extends State<BillingScreen> {
         ? widget.catalog.paymentMethods
         : ['UPI (GPay / PhonePe)'];
 
-    return ListView.separated(
+    return PaginatedListView<GuestReservation>(
+      items: activeGuests,
+      searchHint: 'Search guest, room, or confirmation',
+      emptyMessage: 'No guest folios match the search.',
+      searchPredicate: (guest, query) =>
+          guest.guestName.toLowerCase().contains(query) ||
+          guest.confirmationCode.toLowerCase().contains(query) ||
+          (guest.roomNumber?.toLowerCase().contains(query) ?? false),
       padding: const EdgeInsets.all(16),
-      itemCount: activeGuests.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final guest = activeGuests[index];
-        final items = widget.folioItems.where((f) => f.reservationId == guest.id).toList();
+      itemBuilder: (context, guest) {
+        final items = widget.folioItems
+            .where((f) => f.reservationId == guest.id)
+            .toList();
         final balance = items.fold<double>(0, (sum, item) => sum + item.amount);
         final isLoadingBill = _loadingBillFor == guest.id;
-        final chosenMethod = _selectedPaymentMethods[guest.id] ?? paymentMethods.first;
+        final chosenMethod =
+            _selectedPaymentMethods[guest.id] ?? paymentMethods.first;
 
         return Card(
           elevation: 0,
@@ -258,11 +287,17 @@ class _BillingScreenState extends State<BillingScreen> {
                         children: [
                           Text(
                             guest.guestName,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           Text(
                             'Room ${guest.roomNumber ?? "-"} · ${guest.confirmationCode}',
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF64748B),
+                            ),
                           ),
                         ],
                       ),
@@ -272,7 +307,9 @@ class _BillingScreenState extends State<BillingScreen> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: balance > 1 ? const Color(0xFFB45309) : const Color(0xFF15803D),
+                        color: balance > 0.5
+                            ? const Color(0xFFB45309)
+                            : const Color(0xFF15803D),
                       ),
                     ),
                   ],
@@ -292,16 +329,21 @@ class _BillingScreenState extends State<BillingScreen> {
                         ),
                         Text(
                           HotelApiService.formatInr(item.amount),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (balance > 1) ...[
+                if (balance > 0.5) ...[
                   DropdownButtonFormField<String>(
-                    value: paymentMethods.contains(chosenMethod) ? chosenMethod : paymentMethods.first,
+                    value: paymentMethods.contains(chosenMethod)
+                        ? chosenMethod
+                        : paymentMethods.first,
                     decoration: const InputDecoration(
                       isDense: true,
                       labelText: 'Settlement Mode',
@@ -330,12 +372,16 @@ class _BillingScreenState extends State<BillingScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: isLoadingBill ? null : () => _openCustomerBill(guest),
+                        onPressed: isLoadingBill
+                            ? null
+                            : () => _openCustomerBill(guest),
                         icon: isLoadingBill
                             ? const SizedBox(
                                 width: 14,
                                 height: 14,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.receipt_long_outlined, size: 18),
                         label: const Text('Customer Bill'),
@@ -343,14 +389,17 @@ class _BillingScreenState extends State<BillingScreen> {
                     ),
                   ],
                 ),
-                if (balance > 1) ...[
+                if (balance > 0.5) ...[
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     height: 44,
                     child: FilledButton(
-                      onPressed: () => widget.onSettleFolio(guest.id, chosenMethod),
-                      child: Text('Settle ${HotelApiService.formatInr(balance)}'),
+                      onPressed: () =>
+                          widget.onSettleFolio(guest.id, chosenMethod),
+                      child: Text(
+                        'Settle ${HotelApiService.formatInr(balance)}',
+                      ),
                     ),
                   ),
                 ],

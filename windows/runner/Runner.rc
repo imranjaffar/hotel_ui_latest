@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "Saloon Management" "\0"
-            VALUE "FileDescription", "Saloon Management" "\0"
+            VALUE "CompanyName", "Hotel Easy PMS" "\0"
+            VALUE "FileDescription", "Hotel Easy PMS" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Saloon Management" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Saloon Management. All rights reserved." "\0"
+            VALUE "InternalName", "Hotel Easy PMS" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Hotel Easy PMS. All rights reserved." "\0"
             VALUE "OriginalFilename", "saloon_ui.exe" "\0"
-            VALUE "ProductName", "Saloon Management" "\0"
+            VALUE "ProductName", "Hotel Easy PMS" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

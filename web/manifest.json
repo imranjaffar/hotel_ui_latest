@@ -1,11 +1,11 @@
 {
-    "name": "saloon_ui",
-    "short_name": "saloon_ui",
+    "name": "Hotel Easy PMS",
+    "short_name": "Hotel Easy",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B2730",
+    "theme_color": "#0B2730",
+    "description": "Hotel property management made simple.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
