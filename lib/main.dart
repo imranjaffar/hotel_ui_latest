@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hotel_ui/models/change_request.dart';
 import 'package:hotel_ui/screens/checkout_screen.dart';
@@ -28,27 +30,41 @@ class AureliaIndiaApp extends StatefulWidget {
   State<AureliaIndiaApp> createState() => _AureliaIndiaAppState();
 }
 
-class _AureliaIndiaAppState extends State<AureliaIndiaApp> {
+class _AureliaIndiaAppState extends State<AureliaIndiaApp>
+    with WidgetsBindingObserver {
   bool _checkingSession = true;
   bool _hasSession = false;
   bool _onboardingComplete = false;
   int _initialTabIndex = 0;
+  Timer? _sessionTimer;
 
   @override
   void initState() {
     super.initState();
-    _restoreSession();
+    WidgetsBinding.instance.addObserver(this);
+    _resetToLogin();
   }
 
-  Future<void> _restoreSession() async {
-    final token = await SessionManager.getToken();
-    final onboardingComplete = token != null && token.isNotEmpty
-        ? await SessionManager.hasCompletedHotelOnboarding()
-        : false;
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sessionTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _hasSession) {
+      _checkSession();
+    }
+  }
+
+  Future<void> _resetToLogin() async {
+    await SessionManager.logout();
     if (!mounted) return;
     setState(() {
-      _hasSession = token != null && token.isNotEmpty;
-      _onboardingComplete = onboardingComplete;
+      _hasSession = false;
+      _onboardingComplete = false;
       _checkingSession = false;
     });
   }
@@ -61,6 +77,32 @@ class _AureliaIndiaAppState extends State<AureliaIndiaApp> {
       _hasSession = true;
       _onboardingComplete = onboardingComplete;
     });
+    await _scheduleSessionExpiry();
+  }
+
+  Future<void> _checkSession() async {
+    if (!await SessionManager.isSessionValid()) {
+      await _logout();
+      return;
+    }
+    await _scheduleSessionExpiry();
+  }
+
+  Future<void> _scheduleSessionExpiry() async {
+    _sessionTimer?.cancel();
+    final expiry = await SessionManager.getSessionExpiry();
+    if (expiry == null) {
+      await _logout();
+      return;
+    }
+
+    final remaining = expiry.difference(DateTime.now());
+    if (remaining <= Duration.zero) {
+      await _logout();
+      return;
+    }
+
+    _sessionTimer = Timer(remaining, _logout);
   }
 
   Future<void> _completeOnboarding({required int initialTabIndex}) async {
@@ -73,6 +115,8 @@ class _AureliaIndiaAppState extends State<AureliaIndiaApp> {
   }
 
   Future<void> _logout() async {
+    _sessionTimer?.cancel();
+    _sessionTimer = null;
     await SessionManager.logout();
     if (mounted) {
       setState(() {
