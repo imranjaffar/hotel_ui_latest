@@ -191,6 +191,7 @@ class _HotelHomeShellState extends State<HotelHomeShell> {
           ? await _api.fetchShiftDiff()
           : null;
       final selectedTab = _canOpenTab(_tabIndex, permissions) ? _tabIndex : 0;
+      if (!mounted) return;
       setState(() {
         _snapshot = results[0] as PropertySnapshot;
         _permissions = permissions;
@@ -200,6 +201,7 @@ class _HotelHomeShellState extends State<HotelHomeShell> {
         _error = null;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _loading = false;

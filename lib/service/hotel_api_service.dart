@@ -20,9 +20,11 @@ class HotelApiService {
   }
 
   final String baseUrl;
+  final http.Client _client;
 
-  HotelApiService({String? baseUrl})
-    : baseUrl =
+  HotelApiService({String? baseUrl, http.Client? client})
+    : _client = client ?? http.Client(),
+      baseUrl =
           (baseUrl ??
                   (_configuredBaseUrl.isEmpty
                       ? _defaultBaseUrl
@@ -56,7 +58,7 @@ class HotelApiService {
     required String username,
     required String password,
   }) async {
-    final response = await http.post(
+    final response = await _client.post(
       Uri.parse('$_serverRootUrl/auth/login'),
       headers: const {'Content-Type': 'application/json'},
       body: jsonEncode({'username': username, 'password': password}),
@@ -95,7 +97,7 @@ class HotelApiService {
   }
 
   Future<PropertySnapshot> fetchState() async {
-    final res = await http.get(
+    final res = await _client.get(
       Uri.parse('$baseUrl/state'),
       headers: await _headers(),
     );
@@ -119,7 +121,7 @@ class HotelApiService {
     required String assignedAttendant,
     String? image,
   }) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/rooms'),
       headers: await _headers(json: true),
       body: jsonEncode({
@@ -143,7 +145,7 @@ class HotelApiService {
   }
 
   Future<void> deleteRoom(String roomNumber) async {
-    final res = await http.delete(
+    final res = await _client.delete(
       Uri.parse('$baseUrl/rooms/$roomNumber'),
       headers: await _headers(),
     );
@@ -185,7 +187,7 @@ class HotelApiService {
       payload['assignedAttendant'] = assignedAttendant;
     if (image != null) payload['image'] = image.trim();
 
-    final res = await http.patch(
+    final res = await _client.patch(
       Uri.parse('$baseUrl/rooms/$roomNumber'),
       headers: await _headers(json: true),
       body: jsonEncode(payload),
@@ -200,7 +202,7 @@ class HotelApiService {
     String? housekeeping,
     String? assignedAttendant,
   }) async {
-    final res = await http.patch(
+    final res = await _client.patch(
       Uri.parse('$baseUrl/housekeeping/rooms/$roomNumber'),
       headers: await _headers(json: true),
       body: jsonEncode({
@@ -226,7 +228,7 @@ class HotelApiService {
       'nightlyRate': nightlyRate.round(),
       'gstRateOverride': clearGstOverride ? null : gstRateOverride,
     };
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/rooms/bulk-rate'),
       headers: await _headers(json: true),
       body: jsonEncode(payload),
@@ -242,7 +244,7 @@ class HotelApiService {
     required String propertyAddress,
     required GstConfig gstConfig,
   }) async {
-    final res = await http.patch(
+    final res = await _client.patch(
       Uri.parse('$baseUrl/property/settings'),
       headers: await _headers(json: true),
       body: jsonEncode({
@@ -265,7 +267,7 @@ class HotelApiService {
   }
 
   Future<void> updateCatalog(Map<String, dynamic> patch) async {
-    final res = await http.patch(
+    final res = await _client.patch(
       Uri.parse('$baseUrl/property/catalog'),
       headers: await _headers(json: true),
       body: jsonEncode(patch),
@@ -288,7 +290,7 @@ class HotelApiService {
     required int nights,
     double? nightlyRate,
   }) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/reservations'),
       headers: await _headers(json: true),
       body: jsonEncode({
@@ -311,7 +313,7 @@ class HotelApiService {
   }
 
   Future<void> autoCheckIn(String reservationId) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/reservations/$reservationId/auto-checkin'),
       headers: await _headers(json: true),
     );
@@ -327,7 +329,7 @@ class HotelApiService {
     if (additionalNights <= 0) {
       throw ArgumentError.value(additionalNights, 'additionalNights');
     }
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/reservations/$reservationId/extend-stay'),
       headers: await _headers(json: true),
       body: jsonEncode({'additionalNights': additionalNights}),
@@ -341,7 +343,7 @@ class HotelApiService {
     String reservationId, {
     required String roomNumber,
   }) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/reservations/$reservationId/move-room'),
       headers: await _headers(json: true),
       body: jsonEncode({'roomNumber': roomNumber}),
@@ -359,7 +361,7 @@ class HotelApiService {
     required double unitPrice,
     String? paymentMethod,
   }) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/folios/$reservationId/items'),
       headers: await _headers(json: true),
       body: jsonEncode({
@@ -379,7 +381,7 @@ class HotelApiService {
     String reservationId,
     String paymentMethod,
   ) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/folios/$reservationId/settle'),
       headers: await _headers(json: true),
       body: jsonEncode({'paymentMethod': paymentMethod}),
@@ -390,7 +392,7 @@ class HotelApiService {
   }
 
   Future<void> captureAuditBaseline({String? label}) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/reports/baseline'),
       headers: await _headers(json: true),
       body: jsonEncode({'label': label}),
@@ -401,7 +403,7 @@ class HotelApiService {
   }
 
   Future<ShiftDiffReport> fetchShiftDiff() async {
-    final res = await http.get(
+    final res = await _client.get(
       Uri.parse('$baseUrl/reports/diff'),
       headers: await _headers(),
     );
@@ -412,7 +414,7 @@ class HotelApiService {
   }
 
   Future<CustomerBill> fetchCustomerBill(String reservationId) async {
-    final res = await http.get(
+    final res = await _client.get(
       Uri.parse('$baseUrl/bills/$reservationId'),
       headers: await _headers(),
     );
@@ -423,7 +425,7 @@ class HotelApiService {
   }
 
   Future<void> checkoutGuest(CheckoutRequest request) async {
-    final res = await http.post(
+    final res = await _client.post(
       Uri.parse('$baseUrl/reservations/${request.reservationId}/checkout'),
       headers: await _headers(json: true),
       body: jsonEncode(request.toJson()),
@@ -435,7 +437,7 @@ class HotelApiService {
   }
 
   Future<Set<String>> fetchMyPermissions() async {
-    final res = await http.get(
+    final res = await _client.get(
       Uri.parse('$baseUrl/permissions/mine'),
       headers: await _headers(),
     );
@@ -449,7 +451,7 @@ class HotelApiService {
 
   Future<List<MaintenanceTicket>> fetchMaintenanceTickets() async =>
       _decodeList(
-        await http.get(
+        await _client.get(
           Uri.parse('$baseUrl/maintenance/tickets'),
           headers: await _headers(),
         ),
@@ -458,7 +460,7 @@ class HotelApiService {
       );
 
   Future<List<MaintenanceAsset>> fetchMaintenanceAssets() async => _decodeList(
-    await http.get(
+    await _client.get(
       Uri.parse('$baseUrl/maintenance/assets'),
       headers: await _headers(),
     ),
@@ -527,7 +529,7 @@ class HotelApiService {
   }
 
   Future<List<GuestCrmRecord>> fetchGuestCrmRecords() async => _decodeList(
-    await http.get(Uri.parse('$baseUrl/crm/guests'), headers: await _headers()),
+    await _client.get(Uri.parse('$baseUrl/crm/guests'), headers: await _headers()),
     GuestCrmRecord.fromJson,
     'guest CRM profiles',
   );
@@ -544,13 +546,13 @@ class HotelApiService {
   }
 
   Future<List<AuditLogEntry>> fetchAuditLog() async => _decodeList(
-    await http.get(Uri.parse('$baseUrl/audit/log'), headers: await _headers()),
+    await _client.get(Uri.parse('$baseUrl/audit/log'), headers: await _headers()),
     AuditLogEntry.fromJson,
     'audit log',
   );
 
   Future<List<NightAuditRecord>> fetchNightAudits() async => _decodeList(
-    await http.get(
+    await _client.get(
       Uri.parse('$baseUrl/night-audit'),
       headers: await _headers(),
     ),
@@ -566,7 +568,7 @@ class HotelApiService {
 
   Future<List<PermissionDefinition>> fetchPermissionDefinitions() async =>
       _decodeList(
-        await http.get(
+        await _client.get(
           Uri.parse('$baseUrl/admin/permissions'),
           headers: await _headers(),
         ),
@@ -575,7 +577,7 @@ class HotelApiService {
       );
 
   Future<List<RoleDefinition>> fetchRoleDefinitions() async => _decodeList(
-    await http.get(
+    await _client.get(
       Uri.parse('$baseUrl/admin/roles'),
       headers: await _headers(),
     ),
@@ -593,7 +595,7 @@ class HotelApiService {
   }
 
   Future<List<UserSummary>> fetchUsers() async => _decodeList(
-    await http.get(
+    await _client.get(
       Uri.parse('$_serverRootUrl/users'),
       headers: await _headers(),
     ),
@@ -617,7 +619,7 @@ class HotelApiService {
     final uri = Uri.parse(
       '$_serverRootUrl/users/status',
     ).replace(queryParameters: {'id': '$id', 'enabled': '$enabled'});
-    final res = await http.post(uri, headers: await _headers());
+    final res = await _client.post(uri, headers: await _headers());
     _ensureSuccess(res, 'update user status');
   }
 
@@ -649,17 +651,17 @@ class HotelApiService {
     final headers = await _headers(json: true);
     final encoded = jsonEncode(body);
     final response = switch (method) {
-      'POST' => await http.post(
+      'POST' => await _client.post(
         Uri.parse(url),
         headers: headers,
         body: encoded,
       ),
-      'PATCH' => await http.patch(
+      'PATCH' => await _client.patch(
         Uri.parse(url),
         headers: headers,
         body: encoded,
       ),
-      'PUT' => await http.put(Uri.parse(url), headers: headers, body: encoded),
+      'PUT' => await _client.put(Uri.parse(url), headers: headers, body: encoded),
       _ => throw ArgumentError.value(method, 'method'),
     };
     _ensureSuccess(response, operation);
